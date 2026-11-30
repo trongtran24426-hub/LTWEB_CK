@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#191622">
+  <meta name="description" content="Trang quản trị Cái Tiệm Tarot — quản lý sản phẩm và đơn hàng.">
+  <title>Quản lý cửa hàng — Cái Tiệm Tarot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script src="catalog.js"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Cái Tiệm <em>Tarot</em><small>TRANG QUẢN TRỊ</small></span>
+    </a>
+    <a class="store-link" href="index.html"><span aria-hidden="true">↗</span> Xem cửa hàng</a>
+  </header>
+
+  <main class="admin-main">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">KHÔNG GIAN QUẢN LÝ</p>
+        <h1>Chào bạn, <em>chủ tiệm.</em></h1>
+        <p class="welcome-copy">Quản lý sản phẩm và theo dõi các đơn hàng của Cái Tiệm Tarot.</p>
+      </div>
+      <span class="welcome-star" aria-hidden="true">✦</span>
+    </section>
+
+    <div class="notice" id="admin-notice" role="status" aria-live="polite"></div>
+
+    <section class="stats" aria-label="Thống kê cửa hàng">
+      <article class="stat-card"><span class="stat-icon">✧</span><div><span class="stat-label">Sản phẩm đang bán</span><strong id="stat-products">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">☾</span><div><span class="stat-label">Tổng đơn hàng</span><strong id="stat-orders">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">✦</span><div><span class="stat-label">Đơn cần xử lý</span><strong id="stat-pending">0</strong></div></article>
+    </section>
+
+    <nav class="admin-tabs" aria-label="Khu vực quản lý">
+      <button class="admin-tab active" type="button" data-tab="products">Sản phẩm</button>
+      <button class="admin-tab" type="button" data-tab="orders">Đơn hàng</button>
+    </nav>
+
+    <section class="admin-panel" id="products-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">DANH MỤC CỬA HÀNG</p><h2>Quản lý sản phẩm</h2><p class="panel-copy">Thay đổi tại đây sẽ cập nhật lên trang cửa hàng.</p></div>
+        <button class="primary-button" id="add-product" type="button">＋ Thêm sản phẩm</button>
+      </div>
+      <label class="search-control"><span aria-hidden="true">⌕</span><input id="product-search" type="search" placeholder="Tìm tên sản phẩm..." aria-label="Tìm sản phẩm"></label>
+      <div class="management-list" id="products-list"></div>
+      <p class="empty-state hidden" id="products-empty">Chưa có sản phẩm nào phù hợp.</p>
+    </section>
+
+    <section class="admin-panel hidden" id="orders-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">ĐƠN ĐẶT HÀNG</p><h2>Quản lý đơn hàng</h2><p class="panel-copy">Cập nhật trạng thái và xem thông tin khách hàng.</p></div>
+      </div>
+      <div class="order-filters">
+        <label class="search-control"><span aria-hidden="true">⌕</span><input id="order-search" type="search" placeholder="Tìm mã đơn, tên, email..." aria-label="Tìm đơn hàng"></label>
+        <label class="status-filter"><span class="visually-hidden">Lọc theo trạng thái</span>
+          <select id="order-filter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="new">Chờ xử lý</option>
+            <option value="processing">Đang chuẩn bị</option>
+            <option value="shipped">Đang giao</option>
+            <option value="completed">Hoàn tất</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+        </label>
+      </div>
+      <div class="management-list" id="orders-list"></div>
+      <p class="empty-state hidden" id="orders-empty">Chưa có đơn hàng nào.</p>
+    </section>
+  </main>
+
+  <footer class="admin-footer">© <span id="current-year"></span> Cái Tiệm Tarot · Bản demo quản lý trên trình duyệt</footer>
+
+  <dialog class="admin-dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+    <form id="product-form" novalidate>
+      <div class="dialog-heading">
+        <div><p class="eyebrow">THÔNG TIN MẶT HÀNG</p><h2 id="product-dialog-title">Thêm sản phẩm</h2></div>
+        <button class="close-dialog" type="button" data-close-dialog="product-dialog" aria-label="Đóng">×</button>
+      </div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label class="field-wide">Tên sản phẩm *<input name="name" required maxlength="100"></label>
+        <label>Danh mục *
+          <select name="category" required>
+            <option value="tarot">Tarot</option>
+            <option value="energy">Đá năng lượng</option>
+            <option value="fengshui">Đá phong thủy</option>
+            <option value="jewelry">Vòng tay đá</option>
+            <option value="spiritual">Vật phẩm tâm linh</option>
+          </select>
+        </label>
+        <label>Giá bán (₫) *<input name="price" type="number" min="1" step="1000" required></label>
+        <label>Nhãn hiển thị<input name="badge" maxlength="30" placeholder="Ví dụ: Mới, Bán chạy"></label>
+        <label class="field-wide">Mô tả ngắn *<input name="description" maxlength="180" required></label>
+        <label class="field-wide">Ảnh sản phẩm *<input name="image" required placeholder="assets/images/ten-anh.webp hoặc https://..."></label>
+        <label class="field-wide">Ảnh phụ (không bắt buộc)<input name="detailImage" placeholder="assets/images/ten-anh.webp hoặc https://..."></label>
+        <label class="field-wide">Mô tả chi tiết *<textarea name="detail" rows="3" required maxlength="1000"></textarea></label>
+      </div>
+      <div class="image-preview-wrap"><img id="image-preview" alt="Xem trước ảnh sản phẩm"><span id="image-preview-empty">Ảnh xem trước</span></div>
+      <p class="form-error" id="product-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-dialog="product-dialog">Hủy</button>
+        <button class="primary-button" type="submit">Lưu sản phẩm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="admin-dialog order-dialog" id="order-dialog" aria-labelledby="order-dialog-title">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">CHI TIẾT GIAO DỊCH</p><h2 id="order-dialog-title">Thông tin đơn hàng</h2></div>
+      <button class="close-dialog" type="button" data-close-dialog="order-dialog" aria-label="Đóng">×</button>
+    </div>
+    <div id="order-dialog-content"></div>
+  </dialog>
+</body>
+</html>
