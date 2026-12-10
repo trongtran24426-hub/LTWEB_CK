@@ -4,6 +4,18 @@ window.CaiTiemTarotCatalog = {
   storageKey: "caiTiemTarotProducts",
   defaults: [
     {
+      id: "da-thach-anh-tim", name: "Đá thạch anh tím thô", category: "crystal", categoryName: "Tinh thể",
+      price: 20000, badge: "Mới", description: "Viên đá thạch anh tím thô, mang vẻ đẹp huyền bí và thư giãn.",
+      image: "assets/images/da-thach-anh-tim.jpg",
+      detail: "Viên đá thạch anh tím thô tự nhiên, thích hợp để trang trí góc thiền, đặt bàn làm việc hoặc đồng hành trong những khoảnh khắc tĩnh lặng."
+    },
+    {
+      id: "da-thach-anh-hong", name: "Đá thạch anh hồng thô", category: "crystal", categoryName: "Tinh thể",
+      price: 20000, badge: "Mới", description: "Viên đá thạch anh hồng thô, ngọt ngào và mang năng lượng dịu dàng.",
+      image: "assets/images/da-thach-anh-hong.jpg",
+      detail: "Viên đá thạch anh hồng thô tự nhiên, thích hợp để trang trí góc thiền, đặt bàn làm việc hoặc đồng hành trong những khoảnh khắc thư giãn."
+    },
+    {
       id: "rider-waite-smith", name: "Bộ bài Rider Waite Smith", category: "tarot", categoryName: "Tarot",
       price: 147000, badge: "Phổ biến", description: "Bộ tarot kinh điển với hình ảnh biểu tượng dễ nhận biết.",
       image: "assets/images/rider-waite-smith-box.webp",
@@ -22,7 +34,11 @@ window.CaiTiemTarotCatalog = {
     if (stored === null) return this.defaults.map((product) => ({ ...product }));
     const products = JSON.parse(stored);
     if (!Array.isArray(products)) throw new TypeError("Danh mục sản phẩm đã lưu không hợp lệ.");
-    return products;
+    const knownIds = new Set(products.map((product) => product?.id));
+    const missingDefaults = this.defaults
+      .filter((product) => !knownIds.has(product.id))
+      .map((product) => ({ ...product }));
+    return [...products, ...missingDefaults];
   },
   save(products) {
     localStorage.setItem(this.storageKey, JSON.stringify(products));

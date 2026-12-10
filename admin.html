@@ -20,9 +20,27 @@
       <span>Cái Tiệm <em>Tarot</em><small>TRANG QUẢN TRỊ</small></span>
     </a>
     <a class="store-link" href="index.html"><span aria-hidden="true">↗</span> Xem cửa hàng</a>
+    <button class="logout-button hidden" id="admin-logout" type="button">Đăng xuất</button>
   </header>
 
-  <main class="admin-main">
+  <section class="login-main" id="login-screen">
+    <section class="login-card" aria-labelledby="login-title">
+      <p class="eyebrow">KHU VỰC DÀNH CHO QUẢN TRỊ VIÊN</p>
+      <h1 id="login-title">Chào mừng <em>trở lại.</em></h1>
+      <p class="login-copy">Đăng nhập để quản lý sản phẩm và đơn hàng của cửa tiệm.</p>
+      <form class="login-form" id="admin-login-form" novalidate>
+        <label for="admin-username">Tên đăng nhập</label>
+        <input id="admin-username" name="username" type="text" autocomplete="username" required>
+        <label for="admin-password">Mật khẩu</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        <p class="login-error" id="login-error" role="alert"></p>
+        <button class="primary-button" type="submit">Đăng nhập</button>
+      </form>
+      <p class="login-note">Đây là trang quản trị demo chạy trên trình duyệt.</p>
+    </section>
+  </section>
+
+  <main class="admin-main hidden" id="admin-content">
     <section class="welcome">
       <div>
         <p class="eyebrow">KHÔNG GIAN QUẢN LÝ</p>
@@ -77,7 +95,7 @@
     </section>
   </main>
 
-  <footer class="admin-footer">© <span id="current-year"></span> Cái Tiệm Tarot · Bản demo quản lý trên trình duyệt</footer>
+  <footer class="admin-footer hidden" id="admin-footer">© <span id="current-year"></span> Cái Tiệm Tarot · Bản demo quản lý trên trình duyệt</footer>
 
   <dialog class="admin-dialog" id="product-dialog" aria-labelledby="product-dialog-title">
     <form id="product-form" novalidate>

@@ -1,5 +1,48 @@
 "use strict";
 
+const ADMIN_USERNAME = "admin123";
+const ADMIN_PASSWORD = "Admin@123";
+const loginForm = document.querySelector("#admin-login-form");
+const loginScreen = document.querySelector("#login-screen");
+const adminContent = document.querySelector("#admin-content");
+const adminFooter = document.querySelector("#admin-footer");
+const loginError = document.querySelector("#login-error");
+const logoutButton = document.querySelector("#admin-logout");
+let adminInitialized = false;
+
+function setAuthenticated(authenticated) {
+  loginScreen.classList.toggle("hidden", authenticated);
+  adminContent.classList.toggle("hidden", !authenticated);
+  adminFooter.classList.toggle("hidden", !authenticated);
+  logoutButton.classList.toggle("hidden", !authenticated);
+  if (authenticated) {
+    if (!adminInitialized) {
+      adminInitialized = true;
+      initializeAdmin();
+    }
+  } else {
+    loginForm.reset();
+    loginError.textContent = "";
+    document.querySelector("#admin-username").focus();
+  }
+}
+
+loginForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const username = loginForm.elements.username.value.trim();
+  const password = loginForm.elements.password.value;
+  if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+    loginError.textContent = "Tên đăng nhập hoặc mật khẩu không chính xác.";
+    loginForm.elements.password.value = "";
+    loginForm.elements.password.focus();
+    return;
+  }
+  loginError.textContent = "";
+  setAuthenticated(true);
+});
+
+logoutButton.addEventListener("click", () => setAuthenticated(false));
+
 const catalog = window.CaiTiemTarotCatalog;
 const escapeHTML = catalog.escapeHTML;
 const ORDERS_KEY = "mysticMoonOrders";
@@ -297,96 +340,98 @@ function showOrderDetails(id) {
   orderDialog.showModal();
 }
 
-document.querySelectorAll(".admin-tab").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".admin-tab").forEach((tab) => tab.classList.toggle("active", tab === button));
-    document.querySelector("#products-panel").classList.toggle("hidden", button.dataset.tab !== "products");
-    document.querySelector("#orders-panel").classList.toggle("hidden", button.dataset.tab !== "orders");
+function initializeAdmin() {
+  document.querySelectorAll(".admin-tab").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".admin-tab").forEach((tab) => tab.classList.toggle("active", tab === button));
+      document.querySelector("#products-panel").classList.toggle("hidden", button.dataset.tab !== "products");
+      document.querySelector("#orders-panel").classList.toggle("hidden", button.dataset.tab !== "orders");
+    });
   });
-});
 
-document.querySelector("#add-product").addEventListener("click", () => openProductDialog(null));
-document.querySelector("#product-search").addEventListener("input", renderProducts);
-document.querySelector("#order-search").addEventListener("input", renderOrders);
-document.querySelector("#order-filter").addEventListener("change", renderOrders);
-productForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!storageReady) {
-    document.querySelector("#product-error").textContent = "Không thể sửa đổi vì LocalStorage chưa sẵn sàng.";
-    return;
-  }
-  saveProduct(productForm);
-});
-productForm.elements.image.addEventListener("input", (event) => setImagePreview(event.currentTarget.value));
+  document.querySelector("#add-product").addEventListener("click", () => openProductDialog(null));
+  document.querySelector("#product-search").addEventListener("input", renderProducts);
+  document.querySelector("#order-search").addEventListener("input", renderOrders);
+  document.querySelector("#order-filter").addEventListener("change", renderOrders);
+  productForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!storageReady) {
+      document.querySelector("#product-error").textContent = "Không thể sửa đổi vì LocalStorage chưa sẵn sàng.";
+      return;
+    }
+    saveProduct(productForm);
+  });
+  productForm.elements.image.addEventListener("input", (event) => setImagePreview(event.currentTarget.value));
 
-document.addEventListener("click", (event) => {
-  const target = event.target instanceof Element ? event.target : null;
-  if (!target) return;
-  const editButton = target.closest("[data-edit-product]");
-  if (editButton) {
-    const product = products.find((item) => item.id === editButton.dataset.editProduct);
-    if (product) openProductDialog(product);
-    return;
-  }
-  const deleteProductButton = target.closest("[data-delete-product]");
-  if (deleteProductButton) {
-    const product = products.find((item) => item.id === deleteProductButton.dataset.deleteProduct);
-    if (!product || !window.confirm(`Xóa sản phẩm “${product.name}” khỏi cửa hàng?`)) return;
-    persistProducts(products.filter((item) => item.id !== product.id));
-    return;
-  }
-  const viewOrderButton = target.closest("[data-view-order]");
-  if (viewOrderButton) {
-    showOrderDetails(viewOrderButton.dataset.viewOrder);
-    return;
-  }
-  const deleteOrderButton = target.closest("[data-delete-order]");
-  if (deleteOrderButton) {
-    const order = orders.find((item) => item.id === deleteOrderButton.dataset.deleteOrder);
-    if (!order || !window.confirm(`Xóa đơn hàng “${order.id}” khỏi danh sách quản lý?`)) return;
-    persistOrders(orders.filter((item) => item.id !== order.id));
-    return;
-  }
-  const closeButton = target.closest("[data-close-dialog]");
-  if (closeButton) document.querySelector(`#${closeButton.dataset.closeDialog}`).close();
-});
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const editButton = target.closest("[data-edit-product]");
+    if (editButton) {
+      const product = products.find((item) => item.id === editButton.dataset.editProduct);
+      if (product) openProductDialog(product);
+      return;
+    }
+    const deleteProductButton = target.closest("[data-delete-product]");
+    if (deleteProductButton) {
+      const product = products.find((item) => item.id === deleteProductButton.dataset.deleteProduct);
+      if (!product || !window.confirm(`Xóa sản phẩm “${product.name}” khỏi cửa hàng?`)) return;
+      persistProducts(products.filter((item) => item.id !== product.id));
+      return;
+    }
+    const viewOrderButton = target.closest("[data-view-order]");
+    if (viewOrderButton) {
+      showOrderDetails(viewOrderButton.dataset.viewOrder);
+      return;
+    }
+    const deleteOrderButton = target.closest("[data-delete-order]");
+    if (deleteOrderButton) {
+      const order = orders.find((item) => item.id === deleteOrderButton.dataset.deleteOrder);
+      if (!order || !window.confirm(`Xóa đơn hàng “${order.id}” khỏi danh sách quản lý?`)) return;
+      persistOrders(orders.filter((item) => item.id !== order.id));
+      return;
+    }
+    const closeButton = target.closest("[data-close-dialog]");
+    if (closeButton) document.querySelector(`#${closeButton.dataset.closeDialog}`).close();
+  });
 
-ordersList.addEventListener("change", (event) => {
-  const select = event.target.closest("[data-order-status]");
-  if (!select) return;
-  const order = orders.find((item) => item.id === select.dataset.orderStatus);
-  if (!order) return;
-  const previousStatus = order.status || "new";
-  const nextOrders = orders.map((item) => item.id === order.id ? { ...item, status: select.value } : item);
-  if (!persistOrders(nextOrders)) select.value = previousStatus;
-});
+  ordersList.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-order-status]");
+    if (!select) return;
+    const order = orders.find((item) => item.id === select.dataset.orderStatus);
+    if (!order) return;
+    const previousStatus = order.status || "new";
+    const nextOrders = orders.map((item) => item.id === order.id ? { ...item, status: select.value } : item);
+    if (!persistOrders(nextOrders)) select.value = previousStatus;
+  });
 
-window.addEventListener("storage", (event) => {
+  window.addEventListener("storage", (event) => {
+    try {
+      if (event.key === catalog.storageKey) products = catalog.load();
+      if (event.key === ORDERS_KEY) orders = readOrders();
+      updateStats();
+      renderProducts();
+      renderOrders();
+    } catch (error) {
+      console.error("Không thể tải dữ liệu được cập nhật:", error);
+      showNotice("Không thể đọc dữ liệu đã cập nhật từ LocalStorage.", true);
+    }
+  });
+
   try {
-    if (event.key === catalog.storageKey) products = catalog.load();
-    if (event.key === ORDERS_KEY) orders = readOrders();
-    updateStats();
-    renderProducts();
-    renderOrders();
+    products = catalog.load();
+    orders = readOrders();
   } catch (error) {
-    console.error("Không thể tải dữ liệu được cập nhật:", error);
-    showNotice("Không thể đọc dữ liệu đã cập nhật từ LocalStorage.", true);
+    console.error("Không thể khởi tạo trang quản trị:", error);
+    storageReady = false;
+    products = catalog.defaults.map((product) => ({ ...product }));
+    orders = [];
+    showNotice("Không thể đọc dữ liệu LocalStorage. Hãy kiểm tra dữ liệu trình duyệt trước khi quản lý.", true);
+    document.querySelector("#add-product").disabled = true;
   }
-});
 
-try {
-  products = catalog.load();
-  orders = readOrders();
-} catch (error) {
-  console.error("Không thể khởi tạo trang quản trị:", error);
-  storageReady = false;
-  products = catalog.defaults.map((product) => ({ ...product }));
-  orders = [];
-  showNotice("Không thể đọc dữ liệu LocalStorage. Hãy kiểm tra dữ liệu trình duyệt trước khi quản lý.", true);
-  document.querySelector("#add-product").disabled = true;
+  document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+  updateStats();
+  renderProducts();
+  renderOrders();
 }
-
-document.querySelector("#current-year").textContent = String(new Date().getFullYear());
-updateStats();
-renderProducts();
-renderOrders();
